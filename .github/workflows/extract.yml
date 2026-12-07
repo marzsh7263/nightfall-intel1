@@ -2,6 +2,9 @@
 name: Extract Nightfall Intel
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -20,10 +23,10 @@ jobs:
           from pathlib import Path
           import shutil
 
-          z = zipfile.ZipFile("nightfall-intel.zip")
-          z.extractall("/tmp/nightfall")
-          root = Path("/tmp/nightfall")
+          with zipfile.ZipFile("nightfall-intel.zip") as z:
+              z.extractall("/tmp/nightfall")
 
+          root = Path("/tmp/nightfall")
           project = next(
               p.parent for p in root.rglob("backend")
               if (p.parent / "frontend").is_dir()
@@ -44,5 +47,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add backend frontend
-          git commit -m "Extract Nightfall Intel project" || echo "No changes"
+          git commit -m "Extract Nightfall Intel" || echo "No changes"
           git push
+
